@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ms. dinda's Tools</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <!-- EPUB Reader Required Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #7dd3fc;
+            --primary-hover: #0ea5e9;
+            --accent-pink: #fbcfe8;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --card-border: #cbd5e1;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --pastel-blue-title: #4ea8de;
+        }
+
+        body {
+            font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .hub-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: 60px;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 600px;
+            padding: 0 20px;
+        }
+
+        .hub-avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 42px;
+            object-fit: cover;
+            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.15);
+            margin-bottom: 24px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .hub-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .hub-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #334155;
+            margin: 0 0 20px 0;
+            letter-spacing: -0.5px;
+            text-shadow: 1px 1px 0px #fff, 2px 2px 0px rgba(0,0,0,0.05);
+        }
+
+        .hub-title span {
+            font-style: italic;
+            font-weight: 500;
+            color: var(--pastel-blue-title);
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-top: 2px solid var(--border);
+            padding-top: 20px;
+            width: 80%;
+        }
+
+        .nav-item-wrapper {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 15px;
+            margin-bottom: -15px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: color 0.2s, transform 0.2s;
+            padding: 4px 12px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .nav-btn:hover {
+            color: var(--pastel-blue-title);
+            transform: scale(1.08);
+        }
+
+        .nav-btn.active {
+            color: #0284c7;
+            border-bottom: 3px solid #0284c7;
+            border-radius: 2px;
+        }
+
+        .nav-item-wrapper.force-hover .nav-hover-menu,
+        .nav-item-wrapper:hover .nav-hover-menu {
+            display: flex;
+        }
+
+        .nav-hover-menu {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border: 2px solid var(--border);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+            border-radius: 20px;
+            min-width: 240px;
+            z-index: 200;
+            padding: 12px;
+            margin-top: -2px;
+            animation: slideDown 0.15s ease-out;
+        }
+
+        .nav-hover-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            border-radius: 12px;
+            transition: background 0.2s;
+            margin-bottom: 4px;
+        }
+        .nav-hover-row:hover { background-color: #f1f5f9; }
+        .nav-hover-row.active-slot-row { background-color: #e0f2fe; }
+
+        .nav-hover-item {
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            flex-grow: 1;
+            padding: 6px 4px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .nav-hover-delete-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.1s;
+        }
+        .nav-hover-delete-btn:hover { color: #f43f5e; background: #ffe4e6; }
+
+        .nav-hover-add-box {
+            border-top: 2px dashed var(--border);
+            margin-top: 8px;
+            padding-top: 10px;
+            display: flex;
+            gap: 8px;
+        }
+        .nav-hover-add-input {
+            width: 100%;
+            padding: 8px 14px !important;
+            font-size: 13px !important;
+            border-radius: 12px !important;
+            border: 2px solid var(--card-border) !important;
+            background-color: #fafafb !important;
+        }
+        .nav-hover-add-btn {
+            padding: 8px 12px !important;
+            font-size: 12px !important;
+            border-radius: 12px !important;
+            white-space: nowrap;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            padding: 0 24px 60px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .app-section.active-section { display: block; }
+
+        .section-title {
+            color: var(--pastel-blue-title);
+            font-size: 2rem;
+            margin-bottom: 24px;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.08);
+            font-weight: 700;
+        }
+
+        button {
+            padding: 10px 22px;
+            background-color: #0ea5e9;
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(14, 165, 233, 0.15);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Fredoka', sans-serif;
+        }
+        button:hover { background-color: #0284c7; transform: translateY(-2px); }
+        button.secondary { background-color: #fff; color: #0284c7; border: 2px solid var(--card-border); box-shadow: none; }
+        button.secondary:hover { background-color: #f8fafc; }
+        button.danger { background-color: #fda4af; color: #9f1239; box-shadow: none; }
+        button.danger:hover { background-color: #f43f5e; color: white; }
+
+        input, select {
+            padding: 10px 18px;
+            border: 2px solid var(--card-border);
+            border-radius: 9999px;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+            color: var(--text);
+            background: white;
+        }
+        input:focus, select:focus { border-color: #0ea5e9; }
+
+        /* Rules UI */
+        .rules-card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            padding: 36px;
+            max-width: 500px;
+            margin: 0 auto;
+            border: 2px solid var(--border);
+            position: relative;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .rules-list li {
+            font-size: 1.2rem;
+            font-weight: 400;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            background: #f8fafc;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid var(--border);
+            color: #475569;
+        }
+        .rules-list li span.text { display: flex; align-items: center; gap: 12px; }
+        .rules-list li span.text::before { content: "☁️"; }
+
+        .controls-card {
+            background: white;
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 32px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .student-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.2s;
+            overflow: hidden;
+        }
+        .student-card:hover { transform: translateY(-4px); }
+
+        .card-poop-1 { background-color: #fdf6ee; border-color: #e4d1b9; }
+        .card-poop-2 { background-color: #f7e6cf; border-color: #cda276; }
+        .card-poop-3 { background-color: rgba(230, 201, 168, 0.65); border-color: #a07446; }
+        .card-bomb-1 { background-color: #fff1f2; border-color: #fecdd3; }
+        .card-bomb-2 { background-color: #ffe4e6; border-color: #fda4af; }
+        .card-bomb-3 { background-color: rgba(253, 164, 175, 0.65); border-color: #f43f5e; }
+
+        .overlay-alert {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            pointer-events: none;
+            z-index: 1;
+            filter: blur(4.8px);
+            opacity: 0.45;
+        }
+        
+        .overlay-alert .alert-emoji { 
+            font-size: 1.4rem;
+            text-align: center;
+            align-self: center;
+            animation: scalePop 2.2s infinite ease-in-out;
+        }
+
+        .overlay-alert .alert-emoji:nth-child(2n) { animation-delay: 0.4s; }
+        .overlay-alert .alert-emoji:nth-child(3n) { animation-delay: 0.8s; }
+        .overlay-alert .alert-emoji:nth-child(4n) { animation-delay: 1.2s; }
+
+        @keyframes scalePop {
+            0%, 100% { transform: scale(0.75); }
+            50% { transform: scale(1.45); }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .student-name { font-size: 1.3rem; font-weight: 600; color: #334155; }
+
+        .menu-btn {
+            background: #f1f5f9;
+            border: none;
+            color: #64748b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 3;
+            box-shadow: none;
+        }
+        .menu-btn:hover { background-color: var(--accent-pink); color: #be185d; }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            display: none;
+            flex-direction: column;
+            width: 180px;
+            z-index: 200;
+            overflow: hidden;
+            padding: 6px 0;
+        }
+
+        .dropdown-item {
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+            background: none;
+            border: none;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: none;
+            font-family: 'Fredoka', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dropdown-item:hover { background-color: #f8fafc; color: #0ea5e9; }
+        .dropdown-item.danger-item { color: #e11d48; }
+        .dropdown-item.danger-item:hover { background-color: #fff1f2; }
+
+        .points-summary {
+            font-size: 0.85rem;
+            color: #475569;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            font-weight: 600;
+            width: fit-content;
+            position: relative;
+            z-index: 2;
+        }
+
+        .emoji-preview {
+            font-size: 1.5rem;
+            letter-spacing: 3px;
+            word-break: break-all;
+            min-height: 2.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            padding: 10px;
+            border-radius: 18px;
+            position: relative;
+            z-index: 2;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .groups-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .group-column {
+            background: #fff;
+            border-radius: 24px;
+            border: 2px solid var(--border);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .group-members-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .group-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 12px;
+            position: relative;
+        }
+
+        .group-title-input {
+            font-size: 1.3rem;
+            font-weight: 600;
+            background: transparent;
+            border: none;
+            width: 70%;
+            color: #334155;
+            font-family: inherit;
+        }
+        .group-title-input:focus { outline: none; background: #f8fafc; border-radius: 10px; padding: 2px 8px; }
+
+        .leaderboard-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 2px dashed #f1f5f9;
+        }
+        .leaderboard-row:last-child { border-bottom: none; }
+
+        .leaderboard-rank { font-size: 1.4rem; font-weight: 700; width: 45px; color: #64748b; }
+        .leaderboard-name { font-size: 1.2rem; font-weight: 600; flex-grow: 1; color: #334155; }
+        
+        .leaderboard-score {
+            font-size: 1.20rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #334155;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+            cursor: help;
+        }
+
+        .score-hover-stats {
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            box-shadow: var(--shadow);
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            color: #475569;
+            z-index: 10;
+            margin-bottom: 8px;
+        }
+
+        .leaderboard-score:hover .score-hover-stats {
+            display: flex;
+        }
+
+        /* Pinterest Board Layout */
+        .pinterest-grid {
+            columns: 5 220px;
+            column-gap: 16px;
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .pinterest-item {
+            background: white;
+            margin-bottom: 16px;
+            break-inside: avoid;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border: 2px solid var(--border);
+            transition: transform 0.2s ease;
+        }
+
+        .pinterest-item:hover {
+            transform: scale(1.02);
+        }
+
+        .pinterest-item img {
+            width: 100%;
+            display: block;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal {
+            background: white;
+            border-radius: 28px;
+            width: 90%;
+            max-width: 400px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            border: 2px solid var(--border);
+        }
+        .modal-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border);
+        }
+        
+        .counter-controls { display: flex; align-items: center; gap: 8px; }
+        .counter-btn { width: 34px; height: 34px; border-radius: 50%; border: none; font-weight: bold; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: none; }
+        .counter-btn.minus { background: #ffe4e6; color: #f43f5e; }
+        .counter-btn.plus { background: #dcfce7; color: #22c55e; }
+        .point-input-field {
+            width: 60px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: 2px solid var(--card-border);
+        }
+
+        .student-checklist {
+            max-height: 180px;
+            overflow-y: auto;
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        /* --- STYLES FOR TIMER & WHEEL MODALS --- */
+        .timer-display {
+            font-size: 4rem;
+            font-weight: 700;
+            text-align: center;
+            color: #0ea5e9;
+            margin: 15px 0;
+            letter-spacing: 2px;
+        }
+
+        .custom-timer-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 16px;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+        }
+
+        .custom-timer-input {
+            width: 50px;
+            padding: 6px 8px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 10px;
+            border: 2px solid var(--card-border);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 20px auto;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; 
+            height: 0; 
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid #f43f5e;
+            z-index: 10;
+        }
+
+        #wheelCanvas, #groupWheelCanvas {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: transform 4s cubic-bezier(0.15, 0.99, 0.15, 1);
+        }
+
+        .winner-announce {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0284c7;
+            min-height: 2.2rem;
+            margin-top: 10px;
+        }
+
+        /* --- EPUB READER MODAL STYLES --- */
+        #epubReaderModal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #fafafa;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .epub-header {
+            background: #ffffff;
+            border-bottom: 2px solid var(--border);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+        }
+
+        .epub-header-left, .epub-header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .epub-controls-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 9999px;
+        }
+
+        .epub-btn-icon {
+            background: transparent;
+            color: #334155;
+            box-shadow: none;
+            padding: 6px 12px;
+            font-size: 14px;
+            border-radius: 9999px;
+        }
+
+        .epub-body {
+            display: flex;
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .epub-toc-sidebar {
+            width: 280px;
+            background: #ffffff;
+            border-right: 2px solid var(--border);
+            overflow-y: auto;
+            display: none;
+            padding: 16px;
+            position: absolute;
+            top: 0; bottom: 0; left: 0;
+            z-index: 10;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+        }
+
+        .epub-toc-sidebar h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: #334155;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        .epub-toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .epub-toc-list li {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            font-size: 14px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        #epubViewer {
+            flex: 1;
+            height: 100%;
+            width: 100%;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hub-header">
+    <img src="https://i.imgur.com/TwYyb6z.gif" class="hub-avatar" alt="Profile Avatar" onclick="switchSection('hidden-oshi')">
+    <h1 class="hub-title">ms. <span>dinda's</span></h1>
+    <div class="nav-links">
+        <div class="nav-item-wrapper">
+            <button class="nav-btn active" id="btn-home" onclick="switchSection('home')">RULES</button>
+        </div>
+        
+        <div class="nav-item-wrapper" id="navPointsWrapper">
+            <button class="nav-btn" id="btn-tracker" onclick="switchSection('tracker')">POINTS</button>
+            <div class="nav-hover-menu" id="navHoverClassList"></div>
+        </div>
+
+        <div class="nav-item-wrapper">
+            <button class="nav-btn" id="btn-leaderboard" onclick="switchSection('leaderboard')">🏆</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    
+    <!-- 1. DASHBOARD RULES VIEW -->
+    <div id="section-home" class="app-section active-section">
+        <div class="rules-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2 class="section-title" style="margin: 0; text-align: left;">Rules of the Classroom</h2>
+                <button class="menu-btn" onclick="toggleGenericDropdown(event, 'rulesDropdown')">⋮</button>
+                <div class="dropdown-menu" id="rulesDropdown" style="right: 20px; top: 60px;">
+                    <button class="dropdown-item" onclick="promptAddRule()">➕ Add Rule</button>
+                    <button class="dropdown-item danger-item" onclick="resetDefaultRules()">Reset to Default</button>
+                </div>
+            </div>
+            <ul class="rules-list" id="rulesContainer"></ul>
+        </div>
+    </div>
+
+    <!-- 2. POINTS TRACKER VIEW -->
+    <div id="section-tracker" class="app-section">
+        <div class="controls-card">
+            <div style="display: flex; gap: 8px; width: 80%; max-width: 400px;">
+                <input type="text" id="newStudentInput" placeholder="Add student name..." style="flex: 1;" onkeydown="if(event.key === 'Enter') addStudent();">
+                <button onclick="addStudent()">Add Student</button>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center; position: relative; flex-wrap: wrap;">
+                <button onclick="addStarToAll()" class="secondary">⭐</button>
+                <button onclick="addNewGroup()" class="secondary">☁️ + Add Group</button>
+                <button class="menu-btn" onclick="toggleGenericDropdown(event, 'trackerOptionsDropdown')">⋮</button>
+                
+                <div class="dropdown-menu" id="trackerOptionsDropdown" style="right: 0; top: 45px;">
+                    <button class="dropdown-item" onclick="randomizeGroups()">🎲 Randomize</button>
+                    <button class="dropdown-item danger-item" onclick="clearAllStudents()">Reset Students</button>
+                    <button class="dropdown-item danger-item" onclick="clearAllGroups()">Reset Groups</button>
+                </div>
+            </div>
+        </div>
+
+        <h2 id="unassignedHeader" class="section-title">Unassigned Students</h2>
+        <div id="studentsGrid" class="grid"></div>
+
+        <div id="groupSection" style="margin-top: 40px; display: none;">
+            <h2 class="section-title">Class Groups</h2>
+            <div id="groupsGrid" class="groups-container"></div>
+        </div>
+    </div>
+
+    <!-- 3. LEADERBOARD VIEW -->
+    <div id="section-leaderboard" class="app-section">
+        <h2 class="section-title">🏆</h2>
+        <div class="leaderboard-card">
+            <div id="leaderboardList"></div>
+        </div>
+    </div>
+
+    <!-- HIDDEN OSHI MENU (PINTEREST MASONRY STYLE) -->
+    <div id="section-hidden-oshi" class="app-section">
+        <div class="pinterest-grid">
+            <!-- Row 1 -->
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/OjZIzgv.jpeg" alt="Aesthetics Art" onclick="triggerEpubUpload()" title="Click to open EPUB reader">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/aZxP67t.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/hOqtSgc.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/CYKFQUH.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/qbOX31a.jpeg" alt="Aesthetics Art">
+            </div>
+
+            <!-- Row 2 -->
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/cx4gqKK.jpeg" alt="Aesthetics Art">
+            </div>
+            <!-- Timer Feature -->
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/e9Jp2SH.jpeg" alt="Aesthetics Art" onclick="openTimerModal()" title="Click for Timer">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/4rqRMmo.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/1ivhS5U.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/aUNKwTU.jpeg" alt="Aesthetics Art">
+            </div>
+
+            <!-- Row 3 -->
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/G3Je7BJ.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/FNYibvK.jpeg" alt="Aesthetics Art">
+            </div>
+            <!-- Student Picker wheel -->
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/HMBLOzW.jpeg" alt="Aesthetics Art" onclick="openStudentWheelModal()" title="Click for Student Pickerwheel">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/BVB7E02.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/7Dtlnyr.jpeg" alt="Aesthetics Art">
+            </div>
+
+            <!-- Row 4 -->
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/PTucEKV.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/KRQbKbC.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/tV5SuBU.jpeg" alt="Aesthetics Art">
+            </div>
+            <!-- Group Picker Wheel -->
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/19JQsl6.jpeg" alt="Aesthetics Art" onclick="openGroupWheelModal()" title="Click for Group Pickerwheel">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/dQb3LES.jpeg" alt="Aesthetics Art">
+            </div>
+            
+            <!-- Row 5 -->
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/DePPG4Q.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/oton9ZZ.jpeg" alt="Aesthetics Art">
+            </div>
+            <div class="pinterest-item">
+                <img src="https://i.imgur.com/F7hJYY1.jpeg" alt="Aesthetics Art">
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Hidden File Input for EPUB Upload -->
+<input type="file" id="epubFileInput" accept=".epub" style="display:none" onchange="handleEpubFileSelect(event)">
+
+<!-- MODAL 1: TIMER MODAL -->
+<div class="modal-overlay" id="timerModal">
+    <div class="modal" style="text-align: center;">
+        <button style="position: absolute; top:18px; right:18px; background:none; border:none; font-size:1.2rem; color:var(--text-muted); cursor:pointer;" onclick="closeTimerModal()">✕</button>
+        <h3 style="color:#334155; font-size:1.3rem; margin-top:0; margin-bottom:12px;">⏱️ Classroom Timer</h3>
+        
+        <div class="timer-display" id="timerDisplay">01:00</div>
+        
+        <!-- Preset Time Quick-Buttons -->
+        <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;">
+            <button class="secondary" onclick="setTimerMinutes(1)" style="padding:6px 14px; font-size:13px;">1m</button>
+            <button class="secondary" onclick="setTimerMinutes(3)" style="padding:6px 14px; font-size:13px;">3m</button>
+            <button class="secondary" onclick="setTimerMinutes(5)" style="padding:6px 14px; font-size:13px;">5m</button>
+            <button class="secondary" onclick="setTimerMinutes(10)" style="padding:6px 14px; font-size:13px;">10m</button>
+        </div>
+
+        <!-- NEW: Custom Time Input Fields -->
+        <div class="custom-timer-box">
+            <input type="number" id="customMins" class="custom-timer-input" placeholder="00" min="0" max="99" value="1">
+            <span style="font-weight:700; color:#64748b;">m</span>
+            <input type="number" id="customSecs" class="custom-timer-input" placeholder="00" min="0" max="59" value="0">
+            <span style="font-weight:700; color:#64748b;">s</span>
+            <button class="secondary" onclick="applyCustomTimer()" style="padding:6px 12px; font-size:13px; margin-left:4px;">Set</button>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button id="timerStartBtn" onclick="toggleTimer()">Start</button>
+            <button class="danger" onclick="resetTimer()">Reset</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 2: STUDENT WHEEL MODAL -->
+<div class="modal-overlay" id="studentWheelModal">
+    <div class="modal" style="text-align: center; max-width: 360px;">
+        <button style="position: absolute; top:18px; right:18px; background:none; border:none; font-size:1.2rem; color:var(--text-muted); cursor:pointer;" onclick="closeStudentWheelModal()">✕</button>
+        <h3 style="color:#334155; font-size:1.3rem; margin-top:0; margin-bottom:16px;">🎯 Student Picker Wheel</h3>
+        
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheelCanvas" width="300" height="300"></canvas>
+        </div>
+        
+        <div class="winner-announce" id="studentWinnerAnnounce"></div>
+
+        <div style="margin-top: 15px;">
+            <button onclick="spinStudentWheel()" id="spinStudentBtn">Spin Wheel! 🎲</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 3: GROUP WHEEL MODAL -->
+<div class="modal-overlay" id="groupWheelModal">
+    <div class="modal" style="text-align: center; max-width: 360px;">
+        <button style="position: absolute; top:18px; right:18px; background:none; border:none; font-size:1.2rem; color:var(--text-muted); cursor:pointer;" onclick="closeGroupWheelModal()">✕</button>
+        <h3 style="color:#334155; font-size:1.3rem; margin-top:0; margin-bottom:16px;">☁️ Group Picker Wheel</h3>
+        
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <canvas id="groupWheelCanvas" width="300" height="300"></canvas>
+        </div>
+        
+        <div class="winner-announce" id="groupWinnerAnnounce"></div>
+
+        <div style="margin-top: 15px;">
+            <button onclick="spinGroupWheel()" id="spinGroupBtn">Spin Wheel! 🎲</button>
+        </div>
+    </div>
+</div>
+
+<!-- EPUB READER FULLSCREEN MODAL -->
+<div id="epubReaderModal">
+    <div class="epub-header">
+        <div class="epub-header-left">
+            <button class="epub-btn-icon" onclick="toggleTocSidebar()">📑 Chapters</button>
+            <button class="epub-btn-icon" onclick="triggerEpubUpload()">📂 Open File</button>
+        </div>
+        
+        <div class="epub-header-right">
+            <!-- Font Selection -->
+            <div class="epub-controls-group">
+                <select id="epubFontSelect" onchange="changeEpubFont(this.value)" style="padding: 4px 8px; font-size:12px;">
+                    <option value="ORIGINAL">Default</option>
+                    <option value="sans-serif">Sans-Serif</option>
+                    <option value="serif">Serif</option>
+                    <option value="monospace">Monospace</option>
+                    <option value="'Fredoka', sans-serif">Fredoka</option>
+                </select>
+            </div>
+
+            <!-- Text Size -->
+            <div class="epub-controls-group">
+                <button class="epub-btn-icon" onclick="adjustEpubFontSize(-10)">A-</button>
+                <span id="epubFontSizeLabel" style="font-size: 12px; font-weight: bold;">100%</span>
+                <button class="epub-btn-icon" onclick="adjustEpubFontSize(10)">A+</button>
+            </div>
+
+            <!-- Line Spacing -->
+            <div class="epub-controls-group">
+                <span style="font-size: 12px; font-weight: bold;">↕</span>
+                <select id="epubLineHeightSelect" onchange="changeEpubLineHeight(this.value)" style="padding: 4px 8px; font-size:12px;">
+                    <option value="1.2">1.2</option>
+                    <option value="1.5" selected>1.5</option>
+                    <option value="1.8">1.8</option>
+                    <option value="2.0">2.0</option>
+                </select>
+            </div>
+
+            <!-- Alignment -->
+            <div class="epub-controls-group">
+                <select id="epubAlignSelect" onchange="changeEpubAlign(this.value)" style="padding: 4px 8px; font-size:12px;">
+                    <option value="left">Left</option>
+                    <option value="justify" selected>Justify</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                </select>
+            </div>
+
+            <!-- Margins -->
+            <div class="epub-controls-group">
+                <span style="font-size: 12px; font-weight: bold;">↔ Margin</span>
+                <select id="epubMarginSelect" onchange="changeEpubMargin(this.value)" style="padding: 4px 8px; font-size:12px;">
+                    <option value="10px">10px</option>
+                    <option value="20px" selected>20px</option>
+                    <option value="40px">40px</option>
+                    <option value="60px">60px</option>
+                </select>
+            </div>
+
+            <button class="danger" style="padding: 6px 14px; font-size: 13px;" onclick="closeEpubModal()">Close ✕</button>
+        </div>
+    </div>
+
+    <div class="epub-body">
+        <div class="epub-toc-sidebar" id="epubTocSidebar">
+            <h3>Table of Contents</h3>
+            <ul class="epub-toc-list" id="epubTocList"></ul>
+        </div>
+        <div id="epubViewer"></div>
+    </div>
+</div>
+
+<!-- Group Multi-Assign Checkbox Popup -->
+<div class="dropdown-menu" id="groupAssignDropdown" style="width: 220px; padding: 12px; height: auto;">
+    <div style="font-size:12px; font-weight:700; margin-bottom:6px; color:var(--text-muted)">Assign Members:</div>
+    <div class="student-checklist" id="groupChecklistContainer"></div>
+    <button onclick="closeGroupAssignDropdown()" style="width:100%; font-size:12px; padding:6px; margin-top:8px; justify-content:center;">Save Assignment</button>
+</div>
+
+<!-- Student Point Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <button style="position: absolute; top:18px; right:18px; background:none; border:none; font-size:1.2rem; color:var(--text-muted); cursor:pointer;" onclick="closeModal()">✕</button>
+        <h3 id="modalStudentName" style="color:#334155; font-size:1.3rem; margin-top:0; margin-bottom:16px;">Edit Student Points</h3>
+        
+        <div class="modal-row"><span>⭐</span>
+            <div class="counter-controls">
+                <button class="counter-btn minus" onclick="stepInputValue('modalStars', -1)">-</button>
+                <input type="number" id="modalStars" class="point-input-field" value="0">
+                <button class="counter-btn plus" onclick="stepInputValue('modalStars', 1)">+</button>
+            </div>
+        </div>
+        <div class="modal-row"><span>💩</span>
+            <div class="counter-controls">
+                <button class="counter-btn minus" onclick="stepInputValue('modalPoops', -1)">-</button>
+                <input type="number" id="modalPoops" class="point-input-field" value="0">
+                <button class="counter-btn plus" onclick="stepInputValue('modalPoops', 1)">+</button>
+            </div>
+        </div>
+        <div class="modal-row"><span>💣</span>
+            <div class="counter-controls">
+                <button class="counter-btn minus" onclick="stepInputValue('modalBombs', -1)">-</button>
+                <input type="number" id="modalBombs" class="point-input-field" value="0">
+                <button class="counter-btn plus" onclick="stepInputValue('modalBombs', 1)">+</button>
+            </div>
+        </div>
+
+        <label style="display:block; margin: 16px 0 6px 4px; font-weight:700; font-size:14px; color:#475569;">Assigned Group Hub</label>
+        <select id="modalGroupSelect" style="width:100%; margin-bottom: 20px; border: 2px solid var(--card-border); border-radius: 9999px;"></select>
+
+        <div style="display: flex; gap: 12px;">
+            <button onclick="saveStudentModalData()" style="flex: 1; background-color:#0ea5e9;">Save</button>
+            <button class="danger" onclick="deleteCurrentStudent()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Group Settings Modal -->
+<div class="modal-overlay" id="editGroupModal">
+    <div class="modal">
+        <button style="position: absolute; top:18px; right:18px; background:none; border:none; font-size:1.2rem; color:var(--text-muted); cursor:pointer;" onclick="closeGroupModal('editGroupModal')">✕</button>
+        <h3 id="modalGroupName" style="color:#334155; font-size:1.3rem; margin-top:0; margin-bottom:16px;">Edit Team Bonus Data</h3>
+        
+        <div class="modal-row"><span>⭐</span>
+            <div class="counter-controls">
+                <button class="counter-btn minus" onclick="stepInputValue('modalGroupStars', -1)">-</button>
+                <input type="number" id="modalGroupStars" class="point-input-field" value="0">
+                <button class="counter-btn plus" onclick="stepInputValue('modalGroupStars', 1)">+</button>
+            </div>
+        </div>
+        <div class="modal-row"><span>💩</span>
+            <div class="counter-controls">
+                <button class="counter-btn minus" onclick="stepInputValue('modalGroupPoops', -1)">-</button>
+                <input type="number" id="modalGroupPoops" class="point-input-field" value="0">
+                <button class="counter-btn plus" onclick="stepInputValue('modalGroupPoops', 1)">+</button>
+            </div>
+        </div>
+        <div class="modal-row"><span>💣</span>
+            <div class="counter-controls">
+                <button class="counter-btn minus" onclick="stepInputValue('modalGroupBombs', -1)">-</button>
+                <input type="number" id="modalGroupBombs" class="point-input-field" value="0">
+                <button class="counter-btn plus" onclick="stepInputValue('modalGroupBombs', 1)">+</button>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button onclick="saveGroupModalData()" style="flex: 1; background-color:#0ea5e9;">Save</button>
+            <button class="danger" onclick="deleteCurrentGroup()">Delete Team</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchSection(sectionId) {
+        document.querySelectorAll('.app-section').forEach(section => section.classList.remove('active-section'));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(`section-${sectionId}`).classList.add('active-section');
+        
+        const activeNavBtn = document.getElementById(`btn-${sectionId}`);
+        if(activeNavBtn) activeNavBtn.classList.add('active');
+        
+        closeAllDropdowns();
+        if (sectionId === 'leaderboard') renderLeaderboard();
+    }
+
+    let classSlots = JSON.parse(localStorage.getItem('dinda_class_slots')) || [{ id: 'slot_1', name: 'Class 1' }];
+    let activeClassSlotId = localStorage.getItem('dinda_active_slot_id') || 'slot_1';
+
+    let students = [];
+    let groups = [];
+    let classroomRules = [];
+    let activeEditingStudentId = null;
+    let activeEditingGroupId = null;
+    let currentActiveAssignGroupId = null;
+
+    const defaultRulesList = ["Speak English", "Be nice", "Listen to the Teacher"];
+
+    function loadActiveSlotData() {
+        students = JSON.parse(localStorage.getItem(`dinda_students_${activeClassSlotId}`)) || [];
+        groups = JSON.parse(localStorage.getItem(`dinda_groups_${activeClassSlotId}`)) || [];
+        classroomRules = JSON.parse(localStorage.getItem(`dinda_rules_${activeClassSlotId}`)) || [...defaultRulesList];
+    }
+
+    function saveTrackerData() {
+        localStorage.setItem(`dinda_students_${activeClassSlotId}`, JSON.stringify(students));
+        localStorage.setItem(`dinda_groups_${activeClassSlotId}`, JSON.stringify(groups));
+        localStorage.setItem(`dinda_rules_${activeClassSlotId}`, JSON.stringify(classroomRules));
+        localStorage.setItem('dinda_class_slots', JSON.stringify(classSlots));
+        localStorage.setItem('dinda_active_slot_id', activeClassSlotId);
+        renderHoverMenuSlots();
+    }
+
+    // Rules Management
+    function renderRules() {
+        const container = document.getElementById('rulesContainer');
+        container.innerHTML = '';
+        classroomRules.forEach((rule, index) => {
+            container.innerHTML += `
+                <li>
+                    <span class="text">${rule}</span>
+                    <button class="nav-hover-delete-btn" style="padding: 2px 6px;" onclick="deleteRule(${index})">✕</button>
+                </li>`;
+        });
+    }
+
+    function promptAddRule() {
+        const ruleText = prompt("Enter a new classroom rule:");
+        if (ruleText && ruleText.trim()) {
+            classroomRules.push(ruleText.trim());
+            saveTrackerData();
+            renderRules();
+        }
+    }
+
+    function deleteRule(idx) {
+        classroomRules.splice(idx, 1);
+        saveTrackerData();
+        renderRules();
+    }
+
+    function resetDefaultRules() {
+        if(confirm("Reset back to default rules?")) {
+            classroomRules = [...defaultRulesList];
+            saveTrackerData();
+            renderRules();
+        }
+    }
+
+    // Multi Class Slots Navigation
+    function addClassSlotFromNav() {
+        const input = document.getElementById('newClassNavInput');
+        const name = input.value.trim();
+        if(!name) return;
+        const newId = 'slot_' + Date.now();
+        classSlots.push({ id: newId, name: name });
+        input.value = '';
+        activeClassSlotId = newId;
+        saveTrackerData();
+        loadActiveSlotData();
+        renderTracker();
+        renderRules();
+        switchSection('tracker');
+    }
+
+    function deleteClassSlotFromNav(slotId, event) {
+        event.stopPropagation();
+        if(confirm(`Completely clear data rows for this slot?`)) {
+            classSlots = classSlots.filter(c => c.id !== slotId);
+            localStorage.removeItem(`dinda_students_${slotId}`);
+            localStorage.removeItem(`dinda_groups_${slotId}`);
+            localStorage.removeItem(`dinda_rules_${slotId}`);
+            if (activeClassSlotId === slotId) {
+                if(classSlots.length === 0) classSlots.push({ id: 'slot_1', name: 'Class 1' });
+                activeClassSlotId = classSlots[0].id;
+            }
+            saveTrackerData(); loadActiveSlotData(); renderTracker(); renderRules();
+        }
+    }
+
+    function selectClassSlot(slotId) {
+        activeClassSlotId = slotId;
+        loadActiveSlotData();
+        renderTracker();
+        renderRules();
+        saveTrackerData();
+    }
+
+    function renderHoverMenuSlots() {
+        const menu = document.getElementById('navHoverClassList');
+        if (!menu) return;
+        let slotsHTML = '';
+        classSlots.forEach(slot => {
+            const isActive = slot.id === activeClassSlotId;
+            slotsHTML += `
+                <div class="nav-hover-row ${isActive ? 'active-slot-row' : ''}">
+                    <button class="nav-hover-item" onclick="selectClassSlot('${slot.id}'); switchSection('tracker');">
+                        ☁️ ${slot.name}
+                    </button>
+                    <button class="nav-hover-delete-btn" onclick="deleteClassSlotFromNav('${slot.id}', event)">✕</button>
+                </div>`;
+        });
+        menu.innerHTML = `${slotsHTML}
+            <div class="nav-hover-add-box" onclick="event.stopPropagation();">
+                <input type="text" id="newClassNavInput" class="nav-hover-add-input" placeholder="Class Name...">
+                <button onclick="addClassSlotFromNav()" class="nav-hover-add-btn">+Class</button>
+            </div>`;
+        setupStickyHoverEvents();
+    }
+
+    function setupStickyHoverEvents() {
+        const wrapper = document.getElementById('navPointsWrapper');
+        const input = document.getElementById('newClassNavInput');
+        if (!wrapper) return;
+        let mouseInsideWrapper = false, inputFocused = false;
+        function updateMenuVisibility() {
+            if (mouseInsideWrapper || inputFocused) wrapper.classList.add('force-hover');
+            else wrapper.classList.remove('force-hover');
+        }
+        wrapper.onmouseenter = () => { mouseInsideWrapper = true; updateMenuVisibility(); };
+        wrapper.onmouseleave = () => { mouseInsideWrapper = false; updateMenuVisibility(); };
+        if (input) {
+            input.onfocus = () => { inputFocused = true; updateMenuVisibility(); };
+            input.onblur = () => { inputFocused = false; setTimeout(updateMenuVisibility, 150); };
+        }
+    }
+
+    // Student/Group Operations
+    function addStudent() {
+        const input = document.getElementById('newStudentInput');
+        const name = input.value.trim();
+        if (!name) return;
+        students.push({
+            id: 'stud_' + Date.now() + Math.random().toString(36).substr(2, 4),
+            name: name, stars: 0, poops: 0, bombs: 0, groupId: '', lastPoopTime: 0, lastBombTime: 0
+        });
+        input.value = ''; saveTrackerData(); renderTracker();
+    }
+
+    function addStarToAll() {
+        if (students.length === 0) return alert("No students in this class!");
+        students.forEach(student => {
+            student.stars = (student.stars || 0) + 1;
+        });
+        saveTrackerData();
+        renderTracker();
+    }
+
+    function addNewGroup() {
+        groups.push({ id: 'grp_' + Date.now(), name: `Group ${groups.length + 1}`, stars: 0, poops: 0, bombs: 0 });
+        saveTrackerData(); renderTracker();
+    }
+
+    function deleteGroup(gId) {
+        students.forEach(s => { if(s.groupId === gId) s.groupId = ''; });
+        groups = groups.filter(g => g.id !== gId);
+        saveTrackerData(); renderTracker();
+    }
+
+    function updateGroupName(gId, val) {
+        const g = groups.find(x => x.id === gId);
+        if(g) { g.name = val; saveTrackerData(); }
+    }
+
+    function clearAllStudents() {
+        if (confirm("Delete ALL students in this class slot?")) { students = []; saveTrackerData(); renderTracker(); }
+    }
+
+    function clearAllGroups() {
+        if (confirm("Reset all groups?")) { students.forEach(s => s.groupId = ''); groups = []; saveTrackerData(); renderTracker(); }
+    }
+
+    function randomizeGroups() {
+        if (students.length === 0) return alert("Add students first!");
+        let qty = groups.length > 0 ? groups.length : 2;
+        if(qty !== groups.length) {
+            groups = Array.from({length: qty}, (_, i) => ({ id: 'grp_' + Date.now() + '_' + i, name: `Group ${i+1}`, stars: 0, poops: 0, bombs: 0 }));
+        }
+        const shuffled = [...students].sort(() => Math.random() - 0.5);
+        shuffled.forEach((s, idx) => {
+            const actual = students.find(x => x.id === s.id);
+            if(actual) actual.groupId = groups[idx % qty].id;
+        });
+        saveTrackerData(); renderTracker();
+    }
+
+    function toggleGenericDropdown(e, id) {
+        e.stopPropagation();
+        const state = document.getElementById(id).style.display;
+        closeAllDropdowns();
+        document.getElementById(id).style.display = (state === 'flex') ? 'none' : 'flex';
+    }
+
+    function openGroupAssignDropdown(e, gId, buttonEl) {
+        e.stopPropagation();
+        closeAllDropdowns();
+        currentActiveAssignGroupId = gId;
+
+        const container = document.getElementById('groupChecklistContainer');
+        container.innerHTML = '';
+        
+        if(students.length === 0) {
+            container.innerHTML = '<div style="font-size:12px; font-style:italic; color:var(--text-muted)">No students tracked</div>';
+        } else {
+            students.forEach(s => {
+                const isChecked = s.groupId === gId ? 'checked' : '';
+                container.innerHTML += `
+                    <label class="checklist-item">
+                        <input type="checkbox" data-sid="${s.id}" ${isChecked}>
+                        <span>☁️ ${s.name}</span>
+                    </label>`;
+            });
+        }
+
+        const menu = document.getElementById('groupAssignDropdown');
+        const rect = buttonEl.getBoundingClientRect();
+        menu.style.top = `${rect.bottom + window.scrollY + 4}px`;
+        menu.style.left = `${rect.left + window.scrollX - 160}px`;
+        menu.style.display = 'flex';
+    }
+
+    function closeGroupAssignDropdown() {
+        if(currentActiveAssignGroupId) {
+            const container = document.getElementById('groupChecklistContainer');
+            const boxes = container.querySelectorAll('input[type="checkbox"]');
+            boxes.forEach(box => {
+                const sId = box.getAttribute('data-sid');
+                const student = students.find(x => x.id === sId);
+                if(student) {
+                    if(box.checked) student.groupId = currentActiveAssignGroupId;
+                    else if(student.groupId === currentActiveAssignGroupId) student.groupId = '';
+                }
+            });
+            saveTrackerData();
+            renderTracker();
+        }
+        document.getElementById('groupAssignDropdown').style.display = 'none';
+        currentActiveAssignGroupId = null;
+    }
+
+    function closeAllDropdowns() {
+        document.querySelectorAll('.dropdown-menu').forEach(d => {
+            if(d.id !== 'groupAssignDropdown') d.style.display = 'none';
+        });
+    }
+
+    function stepInputValue(id, amt) {
+        const el = document.getElementById(id);
+        let val = parseInt(el.value) || 0;
+        el.value = Math.max(0, val + amt);
+    }
+
+    function openEditMenu(sId) {
+        activeEditingStudentId = sId;
+        const s = students.find(x => x.id === sId);
+        if (!s) return;
+        document.getElementById('modalStudentName').innerText = `Edit: ${s.name}`;
+        document.getElementById('modalStars').value = s.stars;
+        document.getElementById('modalPoops').value = s.poops;
+        document.getElementById('modalBombs').value = s.bombs;
+
+        const sel = document.getElementById('modalGroupSelect');
+        sel.innerHTML = `<option value="">-- No Group --</option>`;
+        groups.forEach(g => {
+            sel.innerHTML += `<option value="${g.id}" ${s.groupId === g.id ? 'selected':''}>${g.name}</option>`;
+        });
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function saveStudentModalData() {
+        const s = students.find(x => x.id === activeEditingStudentId);
+        if(s) {
+            const ns = Math.max(0, parseInt(document.getElementById('modalStars').value) || 0);
+            const np = Math.max(0, parseInt(document.getElementById('modalPoops').value) || 0);
+            const nb = Math.max(0, parseInt(document.getElementById('modalBombs').value) || 0);
+            
+            if (np > s.poops) s.lastPoopTime = Date.now();
+            if (nb > s.bombs) s.lastBombTime = Date.now();
+            
+            s.stars = ns; s.poops = np; s.bombs = nb;
+            s.groupId = document.getElementById('modalGroupSelect').value;
+            
+            saveTrackerData(); renderTracker(); closeModal();
+        }
+    }
+
+    function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+
+    function openGroupEditMenu(gId) {
+        activeEditingGroupId = gId;
+        const g = groups.find(x => x.id === gId);
+        if (!g) return;
+        document.getElementById('modalGroupName').innerText = `Edit: ${g.name}`;
+        document.getElementById('modalGroupStars').value = g.stars;
+        document.getElementById('modalGroupPoops').value = g.poops;
+        document.getElementById('modalGroupBombs').value = g.bombs;
+        document.getElementById('editGroupModal').style.display = 'flex';
+    }
+
+    function saveGroupModalData() {
+        const g = groups.find(x => x.id === activeEditingGroupId);
+        if(g) {
+            const ns = Math.max(0, parseInt(document.getElementById('modalGroupStars').value) || 0);
+            const np = Math.max(0, parseInt(document.getElementById('modalGroupPoops').value) || 0);
+            const nb = Math.max(0, parseInt(document.getElementById('modalGroupBombs').value) || 0);
+            
+            if (np > g.poops || nb > g.bombs) {
+                students.forEach(s => {
+                    if (s.groupId === g.id) {
+                        if (np > g.poops) s.lastPoopTime = Date.now();
+                        if (nb > g.bombs) s.lastBombTime = Date.now();
+                    }
+                });
+            }
+            g.stars = ns; g.poops = np; g.bombs = nb;
+            saveTrackerData(); renderTracker(); closeGroupModal();
+        }
+    }
+
+    function closeGroupModal() { document.getElementById('editGroupModal').style.display = 'none'; }
+
+    function deleteCurrentStudent() {
+        if (confirm(`Delete student completely?`)) {
+            students = students.filter(x => x.id !== activeEditingStudentId);
+            closeModal(); saveTrackerData(); renderTracker();
+        }
+    }
+
+    function deleteCurrentGroup() {
+        if (confirm(`Delete Team?`)) { deleteGroup(activeEditingGroupId); closeGroupModal(); }
+    }
+
+    function renderTracker() {
+        const hasGrps = groups.length > 0;
+        const unassigned = hasGrps ? students.filter(s => !s.groupId) : students;
+        const grid = document.getElementById('studentsGrid');
+        const header = document.getElementById('unassignedHeader');
+        
+        if (unassigned.length === 0) {
+            header.style.display = 'none'; grid.innerHTML = '';
+        } else {
+            header.style.display = 'block';
+            header.innerText = hasGrps ? "Unassigned Students" : "All Students";
+            grid.innerHTML = '';
+            unassigned.forEach(s => { grid.innerHTML += buildCard(s, null); });
+        }
+
+        const grpGrid = document.getElementById('groupsGrid');
+        if(hasGrps) {
+            document.getElementById('groupSection').style.display = 'block'; grpGrid.innerHTML = '';
+            groups.forEach(g => {
+                const members = students.filter(s => s.groupId === g.id);
+                let memHTML = '';
+                members.forEach(s => { memHTML += buildCard(s, g); });
+
+                grpGrid.innerHTML += `
+                    <div class="group-column">
+                        <div class="group-header-row">
+                            <input type="text" class="group-title-input" value="${g.name}" onchange="updateGroupName('${g.id}', this.value)">
+                            <div style="display:flex; gap:4px;">
+                                <button class="menu-btn" onclick="openGroupAssignDropdown(event, '${g.id}', this)">➕</button>
+                                <button class="menu-btn" onclick="openGroupEditMenu('${g.id}')">⋮</button>
+                            </div>
+                        </div>
+                        <div style="font-size:13px; font-weight:bold; color:var(--text-muted)">Team Bonus: ⭐${g.stars} | 💩${g.poops} | 💣${g.bombs}</div>
+                        <div class="group-members-list">${memHTML}</div>
+                    </div>`;
+            });
+        } else { document.getElementById('groupSection').style.display = 'none'; }
+    }
+
+    function buildCard(s, parentGroup) {
+        const totalStars = s.stars + (parentGroup ? parentGroup.stars : 0);
+        const totalPoops = s.poops + (parentGroup ? parentGroup.poops : 0);
+        const totalBombs = s.bombs + (parentGroup ? parentGroup.bombs : 0);
+        const visualString = '⭐'.repeat(totalStars) + '💩'.repeat(totalPoops) + '💣'.repeat(totalBombs) || `<span style="color:var(--text-muted); font-size:0.85rem;">No rewards yet</span>`;
+        let warningClass = '', overlayHTML = '', activeWarning = null; 
+
+        if (totalBombs > 0 || totalPoops > 0) {
+            if (totalBombs > totalPoops) activeWarning = 'bomb';
+            else if (totalPoops > totalBombs) activeWarning = 'poop';
+            else activeWarning = ((s.lastBombTime || 0) >= (s.lastPoopTime || 0)) ? 'bomb' : 'poop';
+        }
+
+        if (activeWarning === 'bomb') {
+            if (totalBombs === 1) warningClass = 'card-bomb-1';
+            else if (totalBombs === 2) warningClass = 'card-bomb-2';
+            else if (totalBombs >= 3) warningClass = 'card-bomb-3';
+            overlayHTML = `<div class="overlay-alert">` + `<div class="alert-emoji">💣</div>`.repeat(36) + `</div>`;
+        } else if (activeWarning === 'poop') {
+            if (totalPoops === 1) warningClass = 'card-poop-1';
+            else if (totalPoops === 2) warningClass = 'card-poop-2';
+            else if (totalPoops >= 3) warningClass = 'card-poop-3';
+            overlayHTML = `<div class="overlay-alert">` + `<div class="alert-emoji">💩</div>`.repeat(36) + `</div>`;
+        }
+
+        return `
+            <div class="student-card ${warningClass}">
+                ${overlayHTML}
+                <div class="card-header">
+                    <span class="student-name">☁️ ${s.name}</span>
+                    <button class="menu-btn" onclick="openEditMenu('${s.id}')">⋮</button>
+                </div>
+                <div><div class="points-summary">⭐${totalStars} 💩${totalPoops} 💣${totalBombs}</div></div>
+                <div class="emoji-preview">${visualString}</div>
+            </div>`;
+    }
+
+    function renderLeaderboard() {
+        const board = document.getElementById('leaderboardList');
+        if (students.length === 0) {
+            board.innerHTML = `<p style="color:var(--text-muted); font-style:italic; text-align:center;">No student points recorded!</p>`;
+            return;
+        }
+        const evaluated = students.map(s => {
+            const pg = groups.find(g => g.id === s.groupId);
+            return { name: s.name, stars: s.stars + (pg ? pg.stars : 0), poops: s.poops + (pg ? pg.poops : 0), bombs: s.bombs + (pg ? pg.bombs : 0) };
+        });
+        evaluated.sort((a, b) => (b.stars !== a.stars) ? (b.stars - a.stars) : (a.poops - b.poops));
+        
+        let boardHTML = '', currentRank = 1;
+        evaluated.forEach((s, idx) => {
+            if (idx > 0 && (s.stars !== evaluated[idx-1].stars || s.poops !== evaluated[idx-1].poops)) currentRank = idx + 1;
+            let rankDisp = currentRank;
+            if (currentRank === 1) rankDisp = '🥇';
+            else if (currentRank === 2) rankDisp = '🥈';
+            else if (currentRank === 3) rankDisp = '🥉';
+
+            boardHTML += `
+                <div class="leaderboard-row">
+                    <div class="leaderboard-rank">${rankDisp}</div>
+                    <div class="leaderboard-name">☁️ ${s.name}</div>
+                    <div class="leaderboard-score">
+                        ⭐ ${s.stars}
+                        <div class="score-hover-stats">
+                            <span>💩 ${s.poops}</span>
+                            <span>💣 ${s.bombs}</span>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        board.innerHTML = boardHTML;
+    }
+
+    // --- FEATURE 1: TIMER LOGIC ---
+    let timerInterval = null;
+    let timerSeconds = 60;
+    let timerIsRunning = false;
+
+    function openTimerModal() {
+        document.getElementById('timerModal').style.display = 'flex';
+        updateTimerDisplay();
+    }
+
+    function closeTimerModal() {
+        document.getElementById('timerModal').style.display = 'none';
+        pauseTimer();
+    }
+
+    function updateTimerDisplay() {
+        let mins = Math.floor(timerSeconds / 60);
+        let secs = timerSeconds % 60;
+        document.getElementById('timerDisplay').innerText = 
+            `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function setTimerMinutes(mins) {
+        pauseTimer();
+        timerSeconds = mins * 60;
+        document.getElementById('customMins').value = mins;
+        document.getElementById('customSecs').value = 0;
+        updateTimerDisplay();
+    }
+
+    function applyCustomTimer() {
+        pauseTimer();
+        let mins = parseInt(document.getElementById('customMins').value) || 0;
+        let secs = parseInt(document.getElementById('customSecs').value) || 0;
+        
+        // Clamp bounds
+        mins = Math.max(0, Math.min(99, mins));
+        secs = Math.max(0, Math.min(59, secs));
+
+        document.getElementById('customMins').value = mins;
+        document.getElementById('customSecs').value = secs;
+
+        timerSeconds = (mins * 60) + secs;
+        updateTimerDisplay();
+    }
+
+    function toggleTimer() {
+        if (timerIsRunning) {
+            pauseTimer();
+        } else {
+            if(timerSeconds <= 0) return;
+            timerIsRunning = true;
+            document.getElementById('timerStartBtn').innerText = 'Pause';
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                if (timerSeconds <= 0) {
+                    pauseTimer();
+                    alert("⏰ Time is up!");
+                }
+            }, 1000);
+        }
+    }
+
+    function pauseTimer() {
+        timerIsRunning = false;
+        clearInterval(timerInterval);
+        const btn = document.getElementById('timerStartBtn');
+        if(btn) btn.innerText = 'Start';
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        let mins = parseInt(document.getElementById('customMins').value) || 1;
+        let secs = parseInt(document.getElementById('customSecs').value) || 0;
+        timerSeconds = (mins * 60) + secs;
+        updateTimerDisplay();
+    }
+
+    // --- FEATURE 2 & 3: CANVAS PICKER WHEELS ---
+    const wheelColors = ['#7dd3fc', '#fbcfe8', '#cbd5e1', '#fef08a', '#bbf7d0', '#fed7aa'];
+
+    // 2. Student Picker Wheel
+    let studentRotation = 0;
+    function openStudentWheelModal() {
+        document.getElementById('studentWinnerAnnounce').innerText = '';
+        document.getElementById('studentWheelModal').style.display = 'flex';
+        drawWheel('wheelCanvas', students.map(s => s.name));
+    }
+
+    function closeStudentWheelModal() {
+        document.getElementById('studentWheelModal').style.display = 'none';
+    }
+
+    function spinStudentWheel() {
+        if(students.length === 0) return alert("Please add students first!");
+        const items = students.map(s => s.name);
+        spinGenericWheel('wheelCanvas', 'spinStudentBtn', 'studentWinnerAnnounce', items, (winner) => {
+            document.getElementById('studentWinnerAnnounce').innerText = `🎉 ${winner}!`;
+        });
+    }
+
+    // 3. Group Picker Wheel
+    function openGroupWheelModal() {
+        document.getElementById('groupWinnerAnnounce').innerText = '';
+        document.getElementById('groupWheelModal').style.display = 'flex';
+        drawWheel('groupWheelCanvas', groups.map(g => g.name));
+    }
+
+    function closeGroupWheelModal() {
+        document.getElementById('groupWheelModal').style.display = 'none';
+    }
+
+    function spinGroupWheel() {
+        if(groups.length === 0) return alert("Please add groups first!");
+        const items = groups.map(g => g.name);
+        spinGenericWheel('groupWheelCanvas', 'spinGroupBtn', 'groupWinnerAnnounce', items, (winner) => {
+            document.getElementById('groupWinnerAnnounce').innerText = `🎉 ${winner}!`;
+        });
+    }
+
+    // Shared Canvas Draw & Spin Helpers
+    function drawWheel(canvasId, itemsList) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        const numItems = itemsList.length;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (numItems === 0) {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(150, 150, 140, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 16px Fredoka';
+            ctx.textAlign = 'center';
+            ctx.fillText("No items available", 150, 155);
+            return;
+        }
+
+        const sliceAngle = (Math.PI * 2) / numItems;
+
+        itemsList.forEach((item, i) => {
+            const angle = i * sliceAngle;
+            ctx.fillStyle = wheelColors[i % wheelColors.length];
+            ctx.beginPath();
+            ctx.moveTo(150, 150);
+            ctx.arc(150, 150, 140, angle, angle + sliceAngle);
+            ctx.lineTo(150, 150);
+            ctx.fill();
+
+            // Render Labels
+            ctx.save();
+            ctx.translate(150, 150);
+            ctx.rotate(angle + sliceAngle / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#334155";
+            ctx.font = "bold 14px Fredoka";
+            ctx.fillText(item.length > 12 ? item.substring(0, 10) + '...' : item, 125, 5);
+            ctx.restore();
+        });
+    }
+
+    function spinGenericWheel(canvasId, btnId, annId, items, onComplete) {
+        if (items.length === 0) return;
+        
+        const canvas = document.getElementById(canvasId);
+        const btn = document.getElementById(btnId);
+        document.getElementById(annId).innerText = '';
+        btn.disabled = true;
+
+        const selectedIdx = Math.floor(Math.random() * items.length);
+        const sliceAngle = 360 / items.length;
+        
+        // Calculate degree offset to center the winning segment at the top pointer (270 deg)
+        const stopAngle = 270 - (selectedIdx * sliceAngle + sliceAngle / 2);
+        const randomRotations = (5 + Math.floor(Math.random() * 3)) * 360;
+        const totalRotation = randomRotations + stopAngle;
+
+        canvas.style.transform = `rotate(${totalRotation}deg)`;
+
+        setTimeout(() => {
+            btn.disabled = false;
+            onComplete(items[selectedIdx]);
+        }, 4000);
+    }
+
+    window.onclick = function(event) {
+        closeAllDropdowns();
+        if(!document.getElementById('groupAssignDropdown').contains(event.target) && !event.target.classList.contains('menu-btn')) {
+            closeGroupAssignDropdown();
+        }
+        if (event.target === document.getElementById('editModal')) closeModal();
+        if (event.target === document.getElementById('editGroupModal')) closeGroupModal();
+        if (event.target === document.getElementById('timerModal')) closeTimerModal();
+        if (event.target === document.getElementById('studentWheelModal')) closeStudentWheelModal();
+        if (event.target === document.getElementById('groupWheelModal')) closeGroupWheelModal();
+    }
+
+    // --- EPUB READER FUNCTIONALITY ---
+    let epubBook = null;
+    let epubRendition = null;
+    let currentFontSize = 100;
+
+    function triggerEpubUpload() {
+        document.getElementById('epubFileInput').click();
+    }
+
+    function handleEpubFileSelect(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                openEpubBook(e.target.result);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+    }
+
+    function openEpubBook(bookData) {
+        document.getElementById('epubReaderModal').style.display = 'flex';
+        document.getElementById('epubViewer').innerHTML = '';
+
+        if (epubRendition) epubRendition.destroy();
+
+        epubBook = ePub(bookData);
+        epubRendition = epubBook.renderTo("epubViewer", {
+            width: "100%",
+            height: "100%",
+            flow: "scrolled-doc",
+            manager: "continuous"
+        });
+
+        epubRendition.display();
+
+        epubBook.loaded.navigation.then(function(toc) {
+            const tocList = document.getElementById('epubTocList');
+            tocList.innerHTML = '';
+            toc.forEach(function(chapter) {
+                const li = document.createElement('li');
+                li.textContent = chapter.label.trim();
+                li.onclick = function() {
+                    epubRendition.display(chapter.href);
+                    toggleTocSidebar(false);
+                };
+                tocList.appendChild(li);
+            });
+        });
+
+        applyEpubStyles();
+    }
+
+    function applyEpubStyles() {
+        if (!epubRendition) return;
+
+        const font = document.getElementById('epubFontSelect').value;
+        const lineHeight = document.getElementById('epubLineHeightSelect').value;
+        const align = document.getElementById('epubAlignSelect').value;
+        const margin = document.getElementById('epubMarginSelect').value;
+
+        let styles = {
+            "font-size": `${currentFontSize}%`,
+            "line-height": lineHeight,
+            "text-align": align,
+            "padding-left": margin,
+            "padding-right": margin
+        };
+
+        if (font !== "ORIGINAL") {
+            styles["font-family"] = font;
+        } else {
+            styles["font-family"] = "inherit";
+        }
+
+        epubRendition.themes.default({
+            "body": styles,
+            "p": styles,
+            "img": {
+                "display": "block",
+                "margin": "0 auto",
+                "max-width": "100%",
+                "height": "auto"
+            },
+            "svg": {
+                "display": "block",
+                "margin": "0 auto",
+                "max-width": "100%"
+            }
+        });
+    }
+
+    function adjustEpubFontSize(delta) {
+        currentFontSize = Math.max(60, Math.min(250, currentFontSize + delta));
+        document.getElementById('epubFontSizeLabel').innerText = `${currentFontSize}%`;
+        applyEpubStyles();
+    }
+
+    function changeEpubFont(val) { applyEpubStyles(); }
+    function changeEpubLineHeight(val) { applyEpubStyles(); }
+    function changeEpubAlign(val) { applyEpubStyles(); }
+    function changeEpubMargin(val) { applyEpubStyles(); }
+
+    function toggleTocSidebar(forceState) {
+        const sidebar = document.getElementById('epubTocSidebar');
+        if (typeof forceState === 'boolean') {
+            sidebar.style.display = forceState ? 'block' : 'none';
+        } else {
+            sidebar.style.display = (sidebar.style.display === 'block') ? 'none' : 'block';
+        }
+    }
+
+    function closeEpubModal() {
+        document.getElementById('epubReaderModal').style.display = 'none';
+        if (epubRendition) {
+            epubRendition.destroy();
+            epubRendition = null;
+        }
+    }
+
+    loadActiveSlotData();
+    renderHoverMenuSlots();
+    renderRules();
+    renderTracker();
+</script>
+</body>
+</html>
